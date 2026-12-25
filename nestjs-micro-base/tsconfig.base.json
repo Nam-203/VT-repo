@@ -1,0 +1,31 @@
+{
+  "compilerOptions": {
+    "composite": true,
+    "declarationMap": true,
+    "emitDeclarationOnly": true,
+    "importHelpers": true,
+    "isolatedModules": true,
+    "lib": ["es2022"],
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "noEmitOnError": true,
+    "noFallthroughCasesInSwitch": true,
+    "noImplicitOverride": true,
+    "noImplicitReturns": true,
+    "noUnusedLocals": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "target": "es2022",
+    "baseUrl": ".",
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "esModuleInterop": true,
+    "paths": {
+      "@libs/*": ["libs/common/src/*"],
+      "@libs/common": ["libs/common/src/index.ts"],
+      "@libs/contracts": ["libs/contracts/src/index.ts"],
+      "@nest-mono/common": ["libs/common/src/index.ts"],
+      "@nest-mono/contracts": ["libs/contracts/src/index.ts"]
+    }
+  }
+}

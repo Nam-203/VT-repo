@@ -1,0 +1,41 @@
+{
+  "name": "@nest-mono/realtime-service",
+  "version": "0.0.1",
+  "private": true,
+  "nx": {
+    "name": "realtime-service",
+    "projectType": "application",
+    "sourceRoot": "apps/realtime-service/src",
+    "targets": {
+      "build": {
+        "executor": "nx:run-commands",
+        "options": {
+          "command": "webpack-cli build",
+          "args": ["node-env=production"]
+        },
+        "configurations": {
+          "development": { "args": ["node-env=development"] },
+          "production": { "args": ["node-env=production"] }
+        },
+        "dependsOn": ["^build"],
+        "outputs": ["{workspaceRoot}/dist/apps/realtime-service"]
+      },
+      "serve": {
+        "executor": "@nx/js:node",
+        "defaultConfiguration": "development",
+        "dependsOn": ["build"],
+        "options": {
+          "buildTarget": "realtime-service:build",
+          "runBuildTargetDependencies": false
+        },
+        "configurations": {
+          "development": { "buildTarget": "realtime-service:build:development" },
+          "production": { "buildTarget": "realtime-service:build:production" }
+        }
+      },
+      "test": {
+        "options": { "passWithNoTests": true }
+      }
+    }
+  }
+}

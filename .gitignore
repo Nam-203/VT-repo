@@ -1,0 +1,38 @@
+# Dependencies & build artifacts
+node_modules/
+dist/
+build/
+out/
+.next/
+.nx/
+tmp/
+coverage/
+test-output/
+*.tsbuildinfo
+
+# Environment & secrets
+.env
+.env.*
+*.pem
+*.key
+*.cert
+*.p12
+
+# Internal developer docs & agent notes (local reading only)
+docs/deep-dive/
+AGENTS.md
+**/docs/deep-dive/
+**/AGENTS.md
+
+# OS / IDE / Logs
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+logs/
+.idea/
+.vscode/
+*.swp
+*.swo
+*.tmp
+*.bak

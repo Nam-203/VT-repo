@@ -1,0 +1,1 @@
+export const throttlerConfigEmail = { default: { limit: 300, ttl: 60000 } }; 

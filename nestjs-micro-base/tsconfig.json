@@ -1,0 +1,28 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compileOnSave": false,
+  "files": [],
+  "references": [
+    {
+      "path": "./libs/common"
+    },
+    {
+      "path": "./apps/api-gateway"
+    },
+    {
+      "path": "./apps/auth-service"
+    },
+    {
+      "path": "./apps/realtime-service"
+    },
+    {
+      "path": "./apps/social-service"
+    },
+    {
+      "path": "./apps/worker-service"
+    },
+    {
+      "path": "./libs/contracts"
+    }
+  ]
+}

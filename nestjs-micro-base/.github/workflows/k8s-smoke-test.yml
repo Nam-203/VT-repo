@@ -1,0 +1,108 @@
+name: K8s Validate & KinD Smoke Test
+
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - "deployments/kubernetes/**"
+      - "Dockerfile"
+      - ".github/workflows/k8s-smoke-test.yml"
+  pull_request:
+    branches: [main, develop]
+    paths:
+      - "deployments/kubernetes/**"
+      - "Dockerfile"
+      - ".github/workflows/k8s-smoke-test.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  K8S_DIR: deployments/kubernetes
+
+jobs:
+  validate-manifests:
+    name: Validate K8s Manifests (kubeconform)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install kubeconform
+        run: |
+          curl -sSL https://github.com/yannh/kubeconform/releases/latest/download/kubeconform-linux-amd64.tar.gz | tar -xz
+          sudo mv kubeconform /usr/local/bin/kubeconform
+          kubeconform -v
+
+      - name: Validate deployments/kubernetes manifests
+        run: |
+          kubeconform -strict -summary -ignore-missing-schemas "${{ env.K8S_DIR }}"
+
+  kind-smoke-test:
+    name: KinD Cluster Smoke Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: [validate-manifests]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Create KinD cluster
+        uses: helm/kind-action@v1
+        with:
+          cluster_name: micro-base-ci
+          wait: 120s
+
+      - name: Verify Kubernetes cluster
+        run: |
+          kubectl cluster-info
+          kubectl get nodes
+
+      - name: Apply base resources (namespace, configmap, secret)
+        run: |
+          kubectl apply -f "${{ env.K8S_DIR }}/base/namespace.yaml"
+          kubectl apply -f "${{ env.K8S_DIR }}/base/configmap.yaml"
+          kubectl apply -f "${{ env.K8S_DIR }}/base/secret.yaml"
+
+      - name: Server-side dry-run all manifests
+        run: |
+          kubectl apply --dry-run=server -f "${{ env.K8S_DIR }}/infrastructure/"
+          kubectl apply --dry-run=server -R -f "${{ env.K8S_DIR }}/apps/"
+
+      - name: Deploy Redis & Postgres in KinD
+        run: |
+          kubectl apply -f "${{ env.K8S_DIR }}/infrastructure/redis.yaml"
+          kubectl apply -f "${{ env.K8S_DIR }}/infrastructure/redis-service.yaml"
+          kubectl apply -f "${{ env.K8S_DIR }}/infrastructure/postgres.yaml"
+          kubectl rollout status deployment/redis -n micro-base --timeout=120s || true
+          kubectl get pods -n micro-base
+
+      - name: Build & load api-gateway and auth-service images into KinD
+        run: |
+          docker build --build-arg SERVICE_NAME=auth-service -t auth-service:v1 .
+          docker build --build-arg SERVICE_NAME=api-gateway -t api-gateway-service:v1 .
+          kind load docker-image auth-service:v1 --name micro-base-ci
+          kind load docker-image api-gateway-service:v1 --name micro-base-ci
+
+      - name: Deploy auth-service & api-gateway-service to KinD
+        run: |
+          kubectl apply -f "${{ env.K8S_DIR }}/apps/auth-service/"
+          kubectl apply -f "${{ env.K8S_DIR }}/apps/api-gateway-service/"
+          kubectl get deployments,services,pods -n micro-base
+
+      - name: Inspect pod status on completion
+        if: always()
+        run: |
+          kubectl get all -n micro-base
+          kubectl describe pods -n micro-base | tail -n 80
