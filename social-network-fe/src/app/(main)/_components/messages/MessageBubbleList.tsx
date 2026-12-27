@@ -8,6 +8,18 @@ import { toVideoStreamUrl } from '@/lib/media';
 
 const QUICK_REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '🔥'] as const;
 
+function isVideoAttachment(att: {
+  url: string;
+  type?: string;
+  mimeType?: string;
+}): boolean {
+  return (
+    att.type === 'VIDEO' ||
+    Boolean(att.mimeType?.toLowerCase().startsWith('video/')) ||
+    /\.(mp4|webm|mov|m4v|ogv)(?:\?|$)/i.test(att.url)
+  );
+}
+
 interface MessageBubbleListProps {
   messages: MessageItem[];
   currentUserId: string;
@@ -81,7 +93,7 @@ export function MessageBubbleList({
                     {msg.attachments && msg.attachments.length > 0 && (
                       <div className="space-y-1.5">
                         {msg.attachments.map((att, idx) =>
-                          att.type === 'VIDEO' ? (
+                          isVideoAttachment(att) ? (
                             <video
                               key={`${msg.id}-att-${idx}`}
                               src={toVideoStreamUrl(att.url)}

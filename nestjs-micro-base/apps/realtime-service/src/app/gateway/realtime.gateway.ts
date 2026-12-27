@@ -55,11 +55,23 @@ export class RealtimeGateway
     private readonly emitter: RealtimeEmitterService
   ) {}
 
+  private getConnectedSockets(target?: Server | null): Socket[] {
+    const raw = (target as { sockets?: unknown } | null | undefined)?.sockets;
+    if (raw instanceof Map) {
+      return Array.from(raw.values()) as Socket[];
+    }
+    const nested = (raw as { sockets?: unknown } | undefined)?.sockets;
+    if (nested instanceof Map) {
+      return Array.from(nested.values()) as Socket[];
+    }
+    return [];
+  }
+
   afterInit(server: Server): void {
     this.emitter.setServer(server);
     this.heartbeatTimer = setInterval(() => {
       const activeUserIds: string[] = [];
-      for (const socket of server.sockets.sockets.values()) {
+      for (const socket of this.getConnectedSockets(server)) {
         const uid = (socket.data as Partial<SocketUserData>).userId;
         if (uid) activeUserIds.push(uid);
       }
@@ -78,8 +90,8 @@ export class RealtimeGateway
       clearInterval(this.heartbeatTimer);
       this.heartbeatTimer = undefined;
     }
-    const sockets = this.server?.sockets?.sockets?.values();
-    if (!sockets) return;
+    const sockets = this.getConnectedSockets(this.server);
+    if (sockets.length === 0) return;
     const cleanups: Promise<unknown>[] = [];
     for (const socket of sockets) {
       const uid = (socket.data as Partial<SocketUserData>).userId;

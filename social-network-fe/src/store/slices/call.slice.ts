@@ -1,6 +1,6 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 
-export type CallPhase = 'idle' | 'incoming' | 'active';
+export type CallPhase = 'idle' | 'outgoing' | 'incoming' | 'active';
 export type ActiveCallType = 'AUDIO' | 'VIDEO';
 export type CallConnectionState =
   | 'idle'
@@ -71,22 +71,22 @@ const callSlice = createSlice({
       }>
     ) {
       const { callId, conversationId, callType, remoteName } = action.payload;
-      state.phase = 'active';
+      state.phase = 'outgoing';
       state.callId = callId;
       state.conversationId = conversationId;
       state.callType = callType;
       state.remoteName = remoteName;
-      state.connectionState = 'connecting';
+      state.livekitUrl = null;
+      state.livekitToken = null;
+      state.roomName = null;
+      state.connectionState = 'idle';
       state.networkQuality = 'unknown';
       state.muted = false;
       state.cameraOn = callType === 'VIDEO';
       state.screenSharing = false;
       state.pinnedParticipantId = null;
-      state.startedAt = Date.now();
-      state.participants = [
-        { id: 'self', name: 'Bạn', muted: false, cameraOn: callType === 'VIDEO', isLocal: true },
-        { id: 'remote', name: remoteName, muted: false, cameraOn: callType === 'VIDEO' },
-      ];
+      state.startedAt = null;
+      state.participants = [];
     },
     receiveIncoming(
       state,
@@ -158,11 +158,20 @@ const callSlice = createSlice({
     toggleMute(state) {
       state.muted = !state.muted;
     },
+    setMuted(state, action: PayloadAction<boolean>) {
+      state.muted = action.payload;
+    },
     toggleCamera(state) {
       state.cameraOn = !state.cameraOn;
     },
+    setCameraOn(state, action: PayloadAction<boolean>) {
+      state.cameraOn = action.payload;
+    },
     toggleScreenShare(state) {
       state.screenSharing = !state.screenSharing;
+    },
+    setScreenSharing(state, action: PayloadAction<boolean>) {
+      state.screenSharing = action.payload;
     },
     endCall() {
       return initialState;
@@ -180,8 +189,11 @@ export const {
   setPinnedParticipant,
   setParticipants,
   toggleMute,
+  setMuted,
   toggleCamera,
+  setCameraOn,
   toggleScreenShare,
+  setScreenSharing,
   endCall,
 } = callSlice.actions;
 export default callSlice.reducer;

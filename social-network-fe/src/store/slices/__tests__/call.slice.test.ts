@@ -6,12 +6,38 @@ import callReducer, {
   setCallCredentials,
   setNetworkQuality,
   setPinnedParticipant,
+  startOutgoing,
   toggleCamera,
   toggleMute,
   toggleScreenShare,
 } from '../call.slice';
 
 describe('callSlice', () => {
+  it('keeps outgoing calls in ringing state until accepted', () => {
+    let state = callReducer(
+      undefined,
+      startOutgoing({
+        callId: 'call-out-1',
+        conversationId: 'conv-1',
+        callType: 'AUDIO',
+        remoteName: 'Lan Anh',
+      })
+    );
+    expect(state.phase).toBe('outgoing');
+    expect(state.startedAt).toBeNull();
+    expect(state.livekitToken).toBeNull();
+    expect(state.participants).toHaveLength(0);
+
+    state = callReducer(state, acceptCall({ roomName: 'room-out' }));
+    expect(state.phase).toBe('active');
+    expect(state.startedAt).not.toBeNull();
+    expect(state.roomName).toBe('room-out');
+
+    state = callReducer(state, endCall());
+    expect(state.phase).toBe('idle');
+    expect(state.startedAt).toBeNull();
+  });
+
   it('handles incoming -> accept -> credentials -> controls -> end lifecycle', () => {
     let state = callReducer(
       undefined,

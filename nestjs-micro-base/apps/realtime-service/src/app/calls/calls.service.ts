@@ -277,7 +277,7 @@ export class CallsService implements OnModuleInit, OnModuleDestroy {
   }
 
   async acceptCall(input: { callId: string; userId: string }) {
-    const { call, existing } = await this.ensureActiveCallAccess(
+    const { call } = await this.ensureActiveCallAccess(
       input.callId,
       input.userId
     );
@@ -287,21 +287,16 @@ export class CallsService implements OnModuleInit, OnModuleDestroy {
       await this.callRepo.save(call);
     }
 
-    if (existing) {
-      existing.status = CallParticipantStatus.JOINED;
-      existing.joinedAt = new Date();
-      existing.leftAt = null;
-      await this.participantRepo.save(existing);
-    } else {
-      await this.participantRepo.save(
-        this.participantRepo.create({
-          callId: call.id,
-          userId: input.userId,
-          status: CallParticipantStatus.JOINED,
-          joinedAt: new Date(),
-        })
-      );
-    }
+    await this.participantRepo.upsert(
+      {
+        callId: call.id,
+        userId: input.userId,
+        status: CallParticipantStatus.JOINED,
+        joinedAt: new Date(),
+        leftAt: null,
+      },
+      ['callId', 'userId']
+    );
 
     const tokenPayload = await this.mintParticipantToken(
       call.roomName,
@@ -414,11 +409,6 @@ export class CallsService implements OnModuleInit, OnModuleDestroy {
         durationSeconds,
       });
     }
-    this.emitter.emitToConversation(call.conversationId, 'call:ended', {
-      callId: call.id,
-      reason,
-      durationSeconds,
-    });
     if (reason !== 'room_finished') {
       try {
         const { url, apiKey, apiSecret } = this.getLiveKitConfig();

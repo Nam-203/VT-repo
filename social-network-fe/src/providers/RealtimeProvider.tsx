@@ -26,6 +26,7 @@ import {
   setUserPresence,
 } from '@/store/slices/realtime.slice';
 import { useToast } from '@/hooks/useToast';
+import { formatCallEndReason } from '@/lib/realtime/call-labels';
 import { socialService, type ConversationItem, type MessageItem } from '@/services/social.service';
 
 /**
@@ -171,6 +172,7 @@ export function RealtimeProvider({ children }: { children: React.ReactNode }) {
     };
 
     const typingTimers = new Map<string, ReturnType<typeof setTimeout>>();
+    let lastEndedCallId: string | null = null;
 
     const handleTypingUpdate = (payload: {
       conversationId: string;
@@ -221,9 +223,11 @@ export function RealtimeProvider({ children }: { children: React.ReactNode }) {
     const handleCallAccepted = (payload: { roomName?: string }) =>
       dispatch(acceptCall({ roomName: payload.roomName }));
 
-    const handleCallEnded = (payload: { reason?: string }) => {
+    const handleCallEnded = (payload: { callId?: string; reason?: string }) => {
+      if (payload.callId && payload.callId === lastEndedCallId) return;
+      if (payload.callId) lastEndedCallId = payload.callId;
       dispatch(endCall());
-      if (payload.reason) toast.info('Cuộc gọi đã kết thúc', payload.reason);
+      toast.info('Cuộc gọi đã kết thúc', formatCallEndReason(payload.reason));
     };
 
     const handleCallRejected = () => {
