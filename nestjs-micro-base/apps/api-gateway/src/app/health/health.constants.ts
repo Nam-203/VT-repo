@@ -16,4 +16,9 @@ export const DOWNSTREAM_SERVICES = [
     host: process.env.REALTIME_SERVICE_HOST ?? 'localhost',
     port: parseInt(process.env.REALTIME_SERVICE_PORT ?? '3004', 10),
   },
+  {
+    name: 'worker-service',
+    host: process.env.WORKER_SERVICE_HOST ?? 'localhost',
+    port: parseInt(process.env.WORKER_HTTP_PORT ?? '3105', 10),
+  },
 ] as const;

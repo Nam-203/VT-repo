@@ -28,9 +28,16 @@ const UI_REVIEW_PROFILE: AuthUserProfile = {
   roles: [{ name: 'SUPER_ADMIN', isAdmin: true }],
 };
 
+const emptySubscribe = () => () => undefined;
+
 export function useAuth() {
   const dispatch = useAppDispatch();
   const authState = useAppSelector((s) => s.auth);
+  const hydrated = React.useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
 
   const query = useQuery<AuthUserProfile | null>({
     queryKey: ['auth', 'me'],
@@ -97,6 +104,15 @@ export function useAuth() {
       document.removeEventListener('visibilitychange', onVisibility);
     };
   }, [isAuthenticated]);
+
+  if (!hydrated) {
+    return {
+      user: null,
+      isAuthenticated: false,
+      isLoading: true,
+      refetch: query.refetch,
+    };
+  }
 
   return {
     user,

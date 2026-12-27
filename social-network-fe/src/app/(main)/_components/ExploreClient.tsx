@@ -85,6 +85,7 @@ function ExploreContent({ initialQ }: { initialQ: string }) {
   };
 
   const loading = isSearching ? searchQuery.isLoading : exploreQuery.isLoading;
+  const isError = isSearching ? searchQuery.isError : exploreQuery.isError;
   const users = isSearching ? searchQuery.data?.users ?? [] : exploreQuery.data?.suggestedUsers ?? [];
   const hashtags = isSearching
     ? searchQuery.data?.hashtags ?? []
@@ -100,6 +101,8 @@ function ExploreContent({ initialQ }: { initialQ: string }) {
         <div className="relative">
           <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
           <input
+            id="explore-search-input"
+            name="q"
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -107,7 +110,7 @@ function ExploreContent({ initialQ }: { initialQ: string }) {
             className="h-11 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)]/60 pl-10 pr-4 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-primary)] focus:bg-[var(--bg-surface)] focus:outline-none"
           />
         </div>
-        <div className="flex gap-1.5 overflow-x-auto pb-0.5">
+        <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-0.5">
           {TABS.map((item) => (
             <button
               key={item.id}
@@ -135,6 +138,23 @@ function ExploreContent({ initialQ }: { initialQ: string }) {
             </Card>
           ))}
         </div>
+      ) : isError ? (
+        <Card className="flex flex-col items-center justify-center rounded-2xl px-6 py-12 text-center">
+          <h2 className="text-base font-bold text-[var(--danger)]">
+            {isSearching ? 'Không thể tìm kiếm lúc này' : 'Không tải được mục Khám phá'}
+          </h2>
+          <p className="mt-1.5 max-w-md text-sm text-[var(--text-secondary)]">
+            Máy chủ đang tạm thời gián đoạn. Vui lòng thử lại sau.
+          </p>
+          <Button
+            variant="outline"
+            size="sm"
+            className="mt-4 rounded-full"
+            onClick={() => void (isSearching ? searchQuery.refetch() : exploreQuery.refetch())}
+          >
+            Thử lại
+          </Button>
+        </Card>
       ) : !hasAny ? (
         <Card className="flex flex-col items-center justify-center rounded-2xl px-6 py-14 text-center">
           <span className="mb-3 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--warning-soft)] text-[var(--warning)]">

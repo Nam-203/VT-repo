@@ -58,6 +58,22 @@ export function ReelsClient() {
     );
   }
 
+  if (r.isError) {
+    return (
+      <div className="flex h-[calc(100dvh-124px)] items-center justify-center p-4">
+        <div className="flex max-w-sm flex-col items-center gap-3 rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 text-center shadow-[var(--shadow-sm)]">
+          <h1 className="text-lg font-bold text-[var(--danger)]">Không tải được Reels</h1>
+          <p className="text-sm text-[var(--text-secondary)]">
+            Máy chủ đang tạm thời gián đoạn. Vui lòng thử lại sau.
+          </p>
+          <Button variant="outline" size="sm" className="rounded-full" onClick={r.refetchReels}>
+            Thử lại
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
   if (r.reels.length === 0) {
     return (
       <div className="flex h-[calc(100dvh-124px)] items-center justify-center py-4">

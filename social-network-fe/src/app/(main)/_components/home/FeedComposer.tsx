@@ -116,7 +116,7 @@ export function FeedComposer(p: FeedComposerProps) {
         <div className="flex gap-3">
           <Avatar
             src={user?.avatarUrl}
-            name={user?.displayName ?? user?.name ?? 'Bạn'}
+            name={user?.displayName ?? user?.name ?? 'Khách'}
             size="md"
             className="hidden sm:inline-flex"
           />
@@ -258,7 +258,7 @@ export function FeedComposer(p: FeedComposerProps) {
                   <AlertTriangle className="h-3.5 w-3.5" />
                 </button>
               </div>
-              <div className="flex items-center gap-3">
+              <div className="ml-auto flex items-center gap-3">
                 <span className={cn('text-xs tabular-nums', remaining < 50 ? 'text-[var(--warning)] font-medium' : 'text-[var(--text-muted)]')}>
                   {draft.length}/{maxLength}
                 </span>

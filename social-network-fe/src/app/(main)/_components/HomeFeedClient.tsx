@@ -63,7 +63,7 @@ export function HomeFeedClient({ config }: { config: PublicSystemSettings }) {
         onOpenReels={f.openReels}
       />
 
-      <div className="flex items-center gap-2 overflow-x-auto pb-1">
+      <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
         {FEED_FILTERS.map((item) => {
           const active = f.filter === item.id;
           return (
@@ -99,6 +99,13 @@ export function HomeFeedClient({ config }: { config: PublicSystemSettings }) {
               {[1, 2, 3].map((i) => (
                 <Skeleton key={i} className="aspect-[9/16] w-full rounded-2xl" />
               ))}
+            </div>
+          ) : f.reelsPreviewError ? (
+            <div className="flex flex-col items-center gap-3 py-8 text-center">
+              <p className="text-sm font-semibold text-[var(--danger)]">Không tải được danh sách Reels</p>
+              <Button variant="outline" size="sm" className="rounded-full" onClick={f.refetchReelsPreview}>
+                Thử lại
+              </Button>
             </div>
           ) : f.reelsPreview.length > 0 ? (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -140,6 +147,20 @@ export function HomeFeedClient({ config }: { config: PublicSystemSettings }) {
             </div>
           )}
         </Card>
+      ) : f.filter === 'following' && !f.isAuthenticated ? (
+        <Card className="flex flex-col items-center justify-center rounded-2xl px-6 py-14 text-center">
+          <span className="mb-3 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]">
+            <Compass className="h-6 w-6" />
+          </span>
+          <h2 className="text-base font-bold">Đăng nhập để xem bảng tin Đang theo dõi</h2>
+          <p className="mt-1.5 max-w-md text-sm text-[var(--text-secondary)]">
+            Theo dõi bạn bè và tác giả yêu thích để cập nhật bài viết mới nhất của họ.
+          </p>
+          <div className="mt-5 flex flex-wrap justify-center gap-2.5">
+            <Link href="/login"><Button variant="primary" size="md" className="rounded-full">Đăng nhập</Button></Link>
+            <Link href="/explore"><Button variant="outline" size="md" className="rounded-full">Khám phá chủ đề</Button></Link>
+          </div>
+        </Card>
       ) : f.feedQuery.isLoading ? (
         <div className="space-y-4">
           {[1, 2].map((i) => (
@@ -155,6 +176,16 @@ export function HomeFeedClient({ config }: { config: PublicSystemSettings }) {
             </Card>
           ))}
         </div>
+      ) : f.feedQuery.isError ? (
+        <Card className="flex flex-col items-center justify-center rounded-2xl px-6 py-12 text-center">
+          <h2 className="text-base font-bold text-[var(--danger)]">Không tải được bảng tin</h2>
+          <p className="mt-1.5 max-w-md text-sm text-[var(--text-secondary)]">
+            Máy chủ đang tạm thời gián đoạn. Vui lòng thử lại sau ít phút.
+          </p>
+          <Button variant="outline" size="sm" className="mt-4 rounded-full" onClick={() => void f.feedQuery.refetch()}>
+            Thử lại
+          </Button>
+        </Card>
       ) : f.posts.length > 0 ? (
         <div className="space-y-4">
           {f.posts.map((post) => (

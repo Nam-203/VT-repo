@@ -90,8 +90,8 @@ export function AdminSettingsClient() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Cấu hình động (system_settings)</h1>
-        <p className="mt-1 text-sm text-[var(--text-secondary)]">Điều chỉnh giới hạn toàn nền tảng không cần deploy lại. Mọi thay đổi được ghi vào Audit Logs.</p>
+        <h1 className="text-2xl font-bold tracking-tight">Cấu hình động</h1>
+        <p className="mt-1 text-sm text-[var(--text-secondary)]">Điều chỉnh giới hạn toàn nền tảng không cần triển khai lại. Mọi thay đổi được ghi vào nhật ký kiểm toán.</p>
       </div>
       <Card className="rounded-2xl">
         <Form form={form} onSubmit={onSave} className="space-y-5">
@@ -105,7 +105,7 @@ export function AdminSettingsClient() {
             <FormInput name="callMaxGroup" label="Người tham gia tối đa / gọi nhóm" type="number" />
             <FormSelect
               name="aiProvider"
-              label="AI Provider (Phase 11)"
+              label="Nhà cung cấp trợ lý AI"
               options={[
                 { value: 'gemini', label: 'Gemini API (mặc định)' },
                 { value: 'openai', label: 'OpenAI Compatible' },

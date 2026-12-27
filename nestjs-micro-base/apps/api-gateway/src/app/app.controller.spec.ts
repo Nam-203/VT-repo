@@ -44,6 +44,23 @@ describe('AppController', () => {
     expect(actual.status).toBe('ok');
   });
 
+  it('should set HTTP 503 when health status is degraded', async () => {
+    const mockService = app.get(AppService);
+    jest.spyOn(mockService, 'checkHealth').mockResolvedValue({
+      status: 'degraded',
+      service: 'api-gateway',
+      uptimeSeconds: 1,
+      timestamp: '',
+      dependencies: [],
+    });
+    const statusMock = jest.fn();
+    const actual = await app.get(AppController).getHealth({
+      status: statusMock,
+    } as never);
+    expect(actual.status).toBe('degraded');
+    expect(statusMock).toHaveBeenCalledWith(503);
+  });
+
   it('should be defined', () => {
     expect(app).toBeDefined();
   });

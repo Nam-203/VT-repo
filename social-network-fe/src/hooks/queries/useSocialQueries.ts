@@ -11,7 +11,9 @@ function shouldRetrySocialQuery(failureCount: number, error: unknown): boolean {
     error instanceof ApiError &&
     (error.statusCode === 401 ||
       error.statusCode === 403 ||
-      error.statusCode === 429)
+      error.statusCode === 404 ||
+      error.statusCode === 429 ||
+      error.statusCode >= 500)
   ) {
     return false;
   }

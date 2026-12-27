@@ -24,8 +24,10 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             ref={ref}
             aria-invalid={Boolean(error)}
             className={cn(
-              'h-10 w-full rounded-[var(--radius-md)] border bg-[var(--bg-surface)] px-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors focus:border-[var(--accent-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary-soft)] disabled:opacity-60',
-              error ? 'border-[var(--danger)]' : 'border-[var(--border-strong)]',
+              'h-10 w-full rounded-[var(--radius-md)] border bg-[var(--bg-surface)] px-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors focus:outline-none focus:ring-2 disabled:opacity-60',
+              error
+                ? 'border-[var(--danger)] focus:border-[var(--danger)] focus:ring-[var(--danger-soft)]'
+                : 'border-[var(--border-strong)] focus:border-[var(--accent-primary)] focus:ring-[var(--accent-primary-soft)]',
               rightSlot && 'pr-10',
               className
             )}

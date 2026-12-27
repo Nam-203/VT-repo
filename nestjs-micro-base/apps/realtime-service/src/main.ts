@@ -28,10 +28,13 @@ async function bootstrap(): Promise<void> {
   }
   app.useWebSocketAdapter(redisIoAdapter);
 
-  const ms = app.connectMicroservice<MicroserviceOptions>({
-    transport: Transport.TCP,
-    options: { host: tcpHost, port: tcpPort },
-  });
+  const ms = app.connectMicroservice<MicroserviceOptions>(
+    {
+      transport: Transport.TCP,
+      options: { host: tcpHost, port: tcpPort },
+    },
+    { deferInitialization: true }
+  );
   ms.useGlobalFilters(new AllRpcExceptionsFilter());
 
   app.useGlobalFilters(new AllRpcExceptionsFilter());

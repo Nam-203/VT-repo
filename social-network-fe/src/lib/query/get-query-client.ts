@@ -1,5 +1,19 @@
 import { cache } from 'react';
 import { isServer, QueryClient } from '@tanstack/react-query';
+import { ApiError } from '@/lib/http/api-error';
+
+function shouldRetryQuery(failureCount: number, error: unknown): boolean {
+  if (
+    error instanceof ApiError &&
+    (error.statusCode === 401 ||
+      error.statusCode === 403 ||
+      error.statusCode === 404 ||
+      error.statusCode >= 500)
+  ) {
+    return false;
+  }
+  return failureCount < 1;
+}
 
 export function makeQueryClient(): QueryClient {
   return new QueryClient({
@@ -7,7 +21,7 @@ export function makeQueryClient(): QueryClient {
       queries: {
         staleTime: 30_000,
         gcTime: 5 * 60_000,
-        retry: 1,
+        retry: shouldRetryQuery,
         refetchOnWindowFocus: false,
       },
     },

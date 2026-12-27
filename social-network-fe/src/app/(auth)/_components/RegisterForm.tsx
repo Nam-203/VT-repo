@@ -57,7 +57,7 @@ export function RegisterForm() {
         </div>
       )}
       <Form form={form} onSubmit={onSubmit} className="space-y-4">
-        <FormInput name="name" label="Tên hiển thị" placeholder="Minh Nguyễn" />
+        <FormInput name="name" label="Tên hiển thị" autoComplete="name" placeholder="Minh Nguyễn" />
         <FormInput name="email" label="Email" type="email" placeholder="ban@example.com" autoComplete="email" />
         <FormInput name="password" label="Mật khẩu" type="password" placeholder="Tối thiểu 8 ký tự" autoComplete="new-password" />
         <FormInput name="comfirmPassword" label="Nhập lại mật khẩu" type="password" placeholder="••••••••" autoComplete="new-password" />

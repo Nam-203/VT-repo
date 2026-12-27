@@ -101,6 +101,6 @@ import { PermissionsGuard } from './common/guards/permission.guard';
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {
-    consumer.apply(CorrelationIdMiddleware, LoggerMiddleware).forRoutes('*');
+    consumer.apply(CorrelationIdMiddleware, LoggerMiddleware).forRoutes('{*path}');
   }
 }

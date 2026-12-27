@@ -62,9 +62,11 @@ export function LoginForm() {
       router.refresh();
     },
     onError: (err) => {
-      setServerError(
-        err instanceof ApiError ? err.message : 'Không thể kết nối tới máy chủ. Vui lòng thử lại.'
-      );
+      const msg =
+        err instanceof ApiError && err.message.trim()
+          ? err.message
+          : 'Không thể kết nối tới máy chủ. Vui lòng thử lại.';
+      setServerError(msg);
     },
   });
 
@@ -80,7 +82,11 @@ export function LoginForm() {
       router.refresh();
     },
     onError: (err) => {
-      setServerError(err instanceof ApiError ? err.message : 'Mã xác thực 2FA không hợp lệ.');
+      const msg =
+        err instanceof ApiError && err.message.trim()
+          ? err.message
+          : 'Mã xác thực 2FA không hợp lệ.';
+      setServerError(msg);
     },
   });
 

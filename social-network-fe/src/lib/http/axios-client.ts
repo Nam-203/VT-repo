@@ -195,9 +195,15 @@ function normalizeAxiosError(error: AxiosError): ApiError {
     | { errorCode?: string; message?: string | string[] }
     | undefined;
   const rawMessage = body?.message;
-  const message = Array.isArray(rawMessage)
+  const joined = Array.isArray(rawMessage)
     ? rawMessage.join('; ')
-    : rawMessage ?? 'Không thể kết nối tới máy chủ';
+    : rawMessage;
+  const message =
+    joined && joined.trim()
+      ? joined.trim()
+      : status >= 500
+        ? 'Máy chủ đang tạm thời gián đoạn. Vui lòng thử lại sau.'
+        : 'Không thể kết nối tới máy chủ. Vui lòng thử lại.';
   return new ApiError(status, body?.errorCode ?? 'REQUEST_FAILED', message);
 }
 
@@ -208,9 +214,16 @@ axiosClient.interceptors.response.use(
     const status = error.response?.status;
     const url = originalConfig?.url ?? '';
 
+    const store = getClientStore();
+    const hasSessionHint =
+      readSessionExp() !== null ||
+      Boolean(store?.getState().auth.user) ||
+      Boolean(store?.getState().auth.accessToken);
+
     const shouldAttemptRefresh =
       typeof window !== 'undefined' &&
       status === 401 &&
+      hasSessionHint &&
       originalConfig &&
       !originalConfig._retry &&
       !isAuthSkipPath(url);

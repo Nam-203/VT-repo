@@ -19,6 +19,7 @@ import type {
 import { cn } from '@/lib/cn';
 
 interface ConversationSidebarProps {
+  className?: string;
   connectionStatus: RealtimeConnectionStatus;
   conversations: ConversationItem[];
   onlineUsers: Record<string, UserPresenceState>;
@@ -33,6 +34,7 @@ interface ConversationSidebarProps {
 }
 
 export function ConversationSidebar({
+  className,
   connectionStatus,
   conversations,
   onlineUsers,
@@ -46,7 +48,7 @@ export function ConversationSidebar({
   onOpenNew,
 }: ConversationSidebarProps) {
   return (
-    <aside className="flex flex-col border-b border-[var(--border-subtle)] md:border-b-0 md:border-r">
+    <aside className={cn('flex flex-col border-b border-[var(--border-subtle)] md:border-b-0 md:border-r', className)}>
       <div className="space-y-3 border-b border-[var(--border-subtle)] p-4">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
@@ -57,7 +59,7 @@ export function ConversationSidebar({
             >
               {connectionStatus === 'connected' ? (
                 <>
-                  <Wifi className="h-3 w-3" /> Live
+                  <Wifi className="h-3 w-3" /> Trực tuyến
                 </>
               ) : connectionStatus === 'reconnecting' ? (
                 'Đang nối...'
@@ -101,6 +103,8 @@ export function ConversationSidebar({
         <div className="relative">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-muted)]" />
           <input
+            id="conversation-search-input"
+            name="conversationSearch"
             type="search"
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}

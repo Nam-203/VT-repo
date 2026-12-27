@@ -31,8 +31,7 @@ export function useReels(containerRef: React.RefObject<HTMLDivElement | null>) {
   const reelsQuery = useInfiniteQuery({
     queryKey: ['reels', 'feed'],
     initialPageParam: undefined as string | undefined,
-    queryFn: ({ pageParam }) =>
-      socialService.getReels(pageParam).catch(() => ({ items: [], nextCursor: null })),
+    queryFn: ({ pageParam }) => socialService.getReels(pageParam),
     getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
   });
 
@@ -212,6 +211,8 @@ export function useReels(containerRef: React.RefObject<HTMLDivElement | null>) {
     hasNextPage,
     isFetchingNextPage,
     isLoading: reelsQuery.isLoading,
+    isError: reelsQuery.isError,
+    refetchReels: () => void reelsQuery.refetch(),
     muted,
     setMuted,
     uploadOpen,

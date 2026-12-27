@@ -6,12 +6,12 @@ import { CardHoverEffect, type HoverCardItem } from '@/components/aceternity';
 import { useAdminHealthQuery, useAdminOverviewQuery } from '@/hooks/queries/useAdminQueries';
 
 const adminModules: HoverCardItem[] = [
-  { id: 'users', title: 'Quản lý tài khoản', description: 'Tìm kiếm, khóa tạm, đình chỉ, ban vĩnh viễn và thu hồi phiên 0 giây qua Redis.', icon: <Users className="h-5 w-5 text-[var(--accent-primary)]" />, badge: 'Live', href: '/admin/users' },
-  { id: 'roles', title: 'Phân quyền RBAC', description: 'Quản lý Role & Permission cho SUPER_ADMIN, ADMIN, MODERATOR.', icon: <ShieldCheck className="h-5 w-5 text-[var(--accent-secondary)]" />, badge: 'Live', href: '/admin/roles' },
-  { id: 'settings', title: 'Cấu hình động', description: 'Điều chỉnh runtime system_settings (giới hạn post, Reels, group chat/call).', icon: <Settings className="h-5 w-5 text-[var(--accent-primary)]" />, badge: 'Live', href: '/admin/settings' },
-  { id: 'audit-logs', title: 'Audit Logs bất biến', description: 'Lưu vết toàn bộ hành động quản trị trên MongoDB có TTL tự động.', icon: <FileText className="h-5 w-5 text-[var(--text-secondary)]" />, badge: 'Live', href: '/admin/audit-logs' },
-  { id: 'reports', title: 'Báo cáo & Khiếu nại', description: 'Hàng đợi xử lý report người dùng, bài viết, Reels, cộng đồng và appeals.', icon: <ShieldAlert className="h-5 w-5 text-[var(--danger)]" />, badge: 'Live', href: '/admin/reports' },
-  { id: 'health', title: 'Sức khỏe hệ thống', description: 'Giám sát auth-service, social-service, realtime-service, worker-service.', icon: <Activity className="h-5 w-5 text-[var(--success)]" />, badge: 'Live' },
+  { id: 'users', title: 'Quản lý tài khoản', description: 'Tìm kiếm, khóa tạm, đình chỉ, khóa vĩnh viễn và thu hồi phiên 0 giây.', icon: <Users className="h-5 w-5 text-[var(--accent-primary)]" />, badge: 'Hoạt động', href: '/admin/users' },
+  { id: 'roles', title: 'Phân quyền RBAC', description: 'Quản lý vai trò & quyền cho Super Admin, Admin, Member.', icon: <ShieldCheck className="h-5 w-5 text-[var(--accent-secondary)]" />, badge: 'Hoạt động', href: '/admin/roles' },
+  { id: 'settings', title: 'Cấu hình động', description: 'Điều chỉnh tham số vận hành (giới hạn bài viết, Reels, nhóm chat/gọi).', icon: <Settings className="h-5 w-5 text-[var(--accent-primary)]" />, badge: 'Hoạt động', href: '/admin/settings' },
+  { id: 'audit-logs', title: 'Nhật ký kiểm toán', description: 'Lưu vết bất biến toàn bộ hành động quản trị có thời hạn tự dọn.', icon: <FileText className="h-5 w-5 text-[var(--text-secondary)]" />, badge: 'Hoạt động', href: '/admin/audit-logs' },
+  { id: 'reports', title: 'Báo cáo & Khiếu nại', description: 'Hàng đợi xử lý báo cáo người dùng, bài viết, Reels, cộng đồng và khiếu nại.', icon: <ShieldAlert className="h-5 w-5 text-[var(--danger)]" />, badge: 'Hoạt động', href: '/admin/reports' },
+  { id: 'health', title: 'Sức khỏe hệ thống', description: 'Giám sát auth-service, social-service, realtime-service và worker-service.', icon: <Activity className="h-5 w-5 text-[var(--success)]" />, badge: 'Hoạt động' },
 ];
 
 export function AdminDashboardClient() {

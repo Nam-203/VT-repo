@@ -63,20 +63,16 @@ export function useHomeFeed(config: PublicSystemSettings) {
 
   const feedQuery = useInfiniteQuery({
     queryKey: ['feed', feedTab],
-    enabled: filter !== 'reels',
+    enabled: filter !== 'reels' && (filter !== 'following' || isAuthenticated),
     initialPageParam: undefined as string | undefined,
-    queryFn: ({ pageParam }) =>
-      socialService.getFeed(feedTab, pageParam).catch(() => ({
-        items: [],
-        nextCursor: null,
-      })),
+    queryFn: ({ pageParam }) => socialService.getFeed(feedTab, pageParam),
     getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
   });
 
   const reelsPreviewQuery = useQuery({
     queryKey: ['reels', 'preview'],
     enabled: filter === 'reels',
-    queryFn: () => socialService.getReels().catch(() => ({ items: [], nextCursor: null })),
+    queryFn: () => socialService.getReels(),
   });
 
   const clearSelectedMedia = () => {
@@ -243,6 +239,8 @@ export function useHomeFeed(config: PublicSystemSettings) {
     feedQuery,
     reelsPreview: reelsPreviewQuery.data?.items ?? [],
     reelsPreviewLoading: reelsPreviewQuery.isLoading,
+    reelsPreviewError: reelsPreviewQuery.isError,
+    refetchReelsPreview: () => void reelsPreviewQuery.refetch(),
     posts,
     createPostMutation: {
       ...createPostMutation,

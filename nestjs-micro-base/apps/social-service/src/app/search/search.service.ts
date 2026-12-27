@@ -171,10 +171,16 @@ export class SearchService {
     const clean = query.replace(/^#/, '').toLowerCase();
     const rows = await this.dataSource.query(
       `
-      SELECT "tag", "posts_count" AS "postsCount"
-      FROM "social"."hashtags"
-      WHERE lower("tag") LIKE $1 ESCAPE '\\'
-      ORDER BY "posts_count" DESC
+      SELECT h."tag", COUNT(ph."post_id")::int AS "postsCount"
+      FROM "social"."hashtags" h
+      INNER JOIN "social"."post_hashtags" ph ON ph."hashtag_id" = h."id"
+      INNER JOIN "social"."posts" p ON p."id" = ph."post_id"
+      WHERE lower(h."tag") LIKE $1 ESCAPE '\\'
+        AND p."deleted_at" IS NULL
+        AND p."visibility" = 'PUBLIC'
+      GROUP BY h."id", h."tag"
+      HAVING COUNT(ph."post_id") > 0
+      ORDER BY COUNT(ph."post_id") DESC
       LIMIT $2
       `,
       [`%${escapeLike(clean)}%`, limit]
@@ -264,9 +270,15 @@ export class SearchService {
       if (!hashtags.length) {
         hashtags = await this.dataSource.query(
           `
-          SELECT "tag", "posts_count"::int AS "postsCount"
-          FROM "social"."hashtags"
-          ORDER BY "posts_count" DESC
+          SELECT h."tag", COUNT(ph."post_id")::int AS "postsCount"
+          FROM "social"."hashtags" h
+          INNER JOIN "social"."post_hashtags" ph ON ph."hashtag_id" = h."id"
+          INNER JOIN "social"."posts" p ON p."id" = ph."post_id"
+          WHERE p."deleted_at" IS NULL
+            AND p."visibility" = 'PUBLIC'
+          GROUP BY h."id", h."tag"
+          HAVING COUNT(ph."post_id") > 0
+          ORDER BY COUNT(ph."post_id") DESC
           LIMIT $1
           `,
           [limit]

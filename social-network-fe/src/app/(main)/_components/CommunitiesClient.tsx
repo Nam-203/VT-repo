@@ -40,7 +40,7 @@ export function CommunitiesClient() {
     },
   });
 
-  const { data: items = [] } = useCommunitiesQuery(tab);
+  const { data: items = [], isError, refetch } = useCommunitiesQuery(tab);
   const createCommunity = useCreateCommunity();
   const filtered = items.filter((c) => c.name.toLowerCase().includes(search.toLowerCase()));
 
@@ -80,12 +80,20 @@ export function CommunitiesClient() {
         </div>
         <div className="relative">
           <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
-          <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Tìm cộng đồng theo tên hoặc chủ đề..." className="h-10 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)]/60 pl-10 pr-4 text-sm focus:border-[var(--accent-primary)] focus:bg-[var(--bg-surface)] focus:outline-none" />
+          <input id="communities-search-input" name="communitySearch" type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Tìm cộng đồng theo tên hoặc chủ đề..." className="h-10 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)]/60 pl-10 pr-4 text-sm focus:border-[var(--accent-primary)] focus:bg-[var(--bg-surface)] focus:outline-none" />
         </div>
         <Tabs layoutId="community-tabs" value={tab} onChange={setTab} options={[{ id: 'discover', label: 'Khám phá' }, { id: 'joined', label: 'Đã tham gia' }]} />
       </Card>
 
-      {filtered.length === 0 ? (
+      {isError ? (
+        <Card className="flex flex-col items-center justify-center rounded-2xl px-6 py-12 text-center">
+          <h2 className="text-base font-bold text-[var(--danger)]">Không tải được danh sách cộng đồng</h2>
+          <p className="mt-1.5 text-sm text-[var(--text-secondary)]">Máy chủ đang tạm thời gián đoạn. Vui lòng thử lại.</p>
+          <Button variant="outline" size="sm" className="mt-4 rounded-full" onClick={() => void refetch()}>
+            Thử lại
+          </Button>
+        </Card>
+      ) : filtered.length === 0 ? (
         <Card className="rounded-2xl p-6">
           <EmptyState icon={<Users className="h-10 w-10 text-[var(--accent-primary)]" />} title="Chưa có cộng đồng nào" description="Tạo không gian thảo luận theo chủ đề (Công nghệ, Lập trình, Du lịch, Gaming...) để kết nối thành viên cùng đam mê." action={isAuthenticated ? <Button className="rounded-full" onClick={() => setCreateOpen(true)}>Tạo cộng đồng đầu tiên</Button> : <Link href="/login"><Button className="rounded-full">Đăng nhập để tạo</Button></Link>} />
         </Card>

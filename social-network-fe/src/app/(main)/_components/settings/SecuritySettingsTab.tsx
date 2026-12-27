@@ -15,6 +15,32 @@ import type { UseFormReturn } from 'react-hook-form';
 import { TwoFactorRecoveryCard } from './TwoFactorRecoveryCard';
 import { AppealModal } from './AppealModal';
 
+function formatUserAgent(ua?: string | null): string {
+  if (!ua) return 'Thiết bị trình duyệt';
+  if (/^node\b/i.test(ua.trim())) return 'Dịch vụ hệ thống (API)';
+  const browser = /Edg\//.test(ua)
+    ? 'Edge'
+    : /Chrome\//.test(ua)
+      ? 'Chrome'
+      : /Firefox\//.test(ua)
+        ? 'Firefox'
+        : /Safari\//.test(ua)
+          ? 'Safari'
+          : 'Trình duyệt';
+  const os = /Windows/i.test(ua)
+    ? 'Windows'
+    : /Mac OS X|Macintosh/i.test(ua)
+      ? 'macOS'
+      : /Android/i.test(ua)
+        ? 'Android'
+        : /iPhone|iPad/i.test(ua)
+          ? 'iOS'
+          : /Linux/i.test(ua)
+            ? 'Linux'
+            : '';
+  return os ? `${browser} trên ${os}` : browser;
+}
+
 interface SecuritySettingsTabProps {
   passwordForm: UseFormReturn<ChangePasswordValues>;
   changingPassword: boolean;
@@ -192,7 +218,7 @@ export function SecuritySettingsTab({
               <div key={s.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] px-3.5 py-2.5 text-sm">
                 <div>
                   <p className="font-semibold">
-                    {s.deviceName ?? s.userAgent ?? 'Thiết bị trình duyệt'}{' '}
+                    {s.deviceName ?? formatUserAgent(s.userAgent)}{' '}
                     {s.isCurrent && <Badge variant="success">Hiện tại</Badge>}
                   </p>
                   <p className="text-xs text-[var(--text-muted)]">

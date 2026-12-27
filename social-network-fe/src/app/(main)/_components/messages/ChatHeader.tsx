@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { Archive, BellOff, MoreVertical, Phone, Pin, Trash2, Video } from 'lucide-react';
+import { Archive, ArrowLeft, BellOff, MoreVertical, Phone, Pin, Trash2, Video } from 'lucide-react';
 import { Avatar, Button } from '@/components/ui';
 import { formatLastSeen } from '@/lib/format-last-seen';
 import { cn } from '@/lib/cn';
@@ -23,6 +23,7 @@ interface ChatHeaderProps {
     isArchived?: boolean;
   }) => void;
   onRequestDelete: () => void;
+  onBack?: () => void;
 }
 
 export function ChatHeader({
@@ -37,6 +38,7 @@ export function ChatHeader({
   onCall,
   onUpdatePref,
   onRequestDelete,
+  onBack,
 }: ChatHeaderProps) {
   const [, setTick] = React.useState(0);
 
@@ -54,6 +56,17 @@ export function ChatHeader({
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] px-4 py-3">
       <div className="flex items-center gap-2.5">
+        {onBack && (
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Quay lại danh sách hội thoại"
+            onClick={onBack}
+            className="md:hidden"
+          >
+            <ArrowLeft className="h-4 w-4" />
+          </Button>
+        )}
         <div className="relative">
           <Avatar src={conversation.peerAvatarUrl} name={conversation.title ?? 'C'} size="sm" />
           {isPeerOnline && (
@@ -88,6 +101,8 @@ export function ChatHeader({
 
       <div className="relative flex items-center gap-1">
         <input
+          id="chat-message-search"
+          name="msgSearch"
           type="search"
           value={msgSearch}
           onChange={(e) => onMsgSearchChange(e.target.value)}
@@ -110,34 +125,34 @@ export function ChatHeader({
         </Button>
 
         {menuOpen && (
-          <div className="absolute right-0 top-10 z-20 w-44 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1 shadow-[var(--shadow-md)]">
+          <div className="absolute right-0 top-10 z-20 w-max min-w-[196px] rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1 shadow-[var(--shadow-md)]">
             <button
               type="button"
               onClick={() => onUpdatePref({ isPinned: !conversation.isPinned })}
-              className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs hover:bg-[var(--bg-surface-muted)] cursor-pointer"
+              className="flex w-full items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-left text-xs hover:bg-[var(--bg-surface-muted)] cursor-pointer"
             >
-              <Pin className="h-3.5 w-3.5" /> {conversation.isPinned ? 'Bỏ ghim' : 'Ghim hội thoại'}
+              <Pin className="h-3.5 w-3.5 shrink-0" /> {conversation.isPinned ? 'Bỏ ghim' : 'Ghim hội thoại'}
             </button>
             <button
               type="button"
               onClick={() => onUpdatePref({ isMuted: !conversation.isMuted })}
-              className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs hover:bg-[var(--bg-surface-muted)] cursor-pointer"
+              className="flex w-full items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-left text-xs hover:bg-[var(--bg-surface-muted)] cursor-pointer"
             >
-              <BellOff className="h-3.5 w-3.5" /> {conversation.isMuted ? 'Bật thông báo' : 'Tắt thông báo'}
+              <BellOff className="h-3.5 w-3.5 shrink-0" /> {conversation.isMuted ? 'Bật thông báo' : 'Tắt thông báo'}
             </button>
             <button
               type="button"
               onClick={() => onUpdatePref({ isArchived: !conversation.isArchived })}
-              className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs hover:bg-[var(--bg-surface-muted)] cursor-pointer"
+              className="flex w-full items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-left text-xs hover:bg-[var(--bg-surface-muted)] cursor-pointer"
             >
-              <Archive className="h-3.5 w-3.5" /> {conversation.isArchived ? 'Bỏ lưu trữ' : 'Lưu trữ'}
+              <Archive className="h-3.5 w-3.5 shrink-0" /> {conversation.isArchived ? 'Bỏ lưu trữ' : 'Lưu trữ'}
             </button>
             <button
               type="button"
               onClick={onRequestDelete}
-              className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-[var(--danger)] hover:bg-[var(--danger-soft)] cursor-pointer"
+              className="flex w-full items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-left text-xs font-medium text-[var(--danger)] hover:bg-[var(--danger-soft)] cursor-pointer"
             >
-              <Trash2 className="h-3.5 w-3.5" /> {conversation.type === 'GROUP' ? 'Rời nhóm' : 'Xóa cuộc trò chuyện'}
+              <Trash2 className="h-3.5 w-3.5 shrink-0" /> {conversation.type === 'GROUP' ? 'Rời nhóm' : 'Xóa cuộc trò chuyện'}
             </button>
           </div>
         )}

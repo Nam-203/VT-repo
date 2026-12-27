@@ -17,7 +17,7 @@ import { createConversationSchema } from '@/lib/validations/social.schema';
 export function useMessaging() {
   const dispatch = useAppDispatch();
   const qc = useQueryClient();
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, isLoading: authLoading } = useAuth();
   const { connectionStatus, onlineUsers, typingByConversation } = useAppSelector(
     (s) => s.realtime
   );
@@ -141,6 +141,7 @@ export function useMessaging() {
 
   return {
     isAuthenticated,
+    authLoading,
     currentUserId,
     connectionStatus,
     onlineUsers,

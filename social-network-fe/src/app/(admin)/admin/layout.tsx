@@ -14,10 +14,10 @@ import {
 const navItems = [
   { href: '/admin', label: 'Tổng quan', icon: LayoutDashboard },
   { href: '/admin/users', label: 'Tài khoản', icon: Users },
-  { href: '/admin/roles', label: 'Phân quyền RBAC', icon: ShieldCheck },
-  { href: '/admin/reports', label: 'Báo cáo vi phạm', icon: ShieldAlert },
-  { href: '/admin/settings', label: 'Cấu hình hệ thống', icon: Settings },
-  { href: '/admin/audit-logs', label: 'Audit Logs', icon: FileText },
+  { href: '/admin/roles', label: 'Phân quyền', icon: ShieldCheck },
+  { href: '/admin/reports', label: 'Báo cáo', icon: ShieldAlert },
+  { href: '/admin/settings', label: 'Cấu hình', icon: Settings },
+  { href: '/admin/audit-logs', label: 'Nhật ký', icon: FileText },
 ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -26,10 +26,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       <div className="flex min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
         <aside className="hidden w-60 shrink-0 border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] md:flex md:flex-col">
           <div className="flex h-16 items-center gap-2.5 border-b border-[var(--border-subtle)] px-5">
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-[var(--radius-md)] bg-[var(--text-primary)] text-xs font-bold text-[var(--text-inverse)]">
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-[var(--radius-md)] bg-gradient-to-br from-[#2563EB] to-[#0D9488] text-xs font-bold text-white shadow-xs">
               AD
             </span>
-            <span className="text-sm font-bold tracking-tight">Admin Console</span>
+            <span className="text-sm font-bold tracking-tight">Quản trị Vòng Tròn</span>
           </div>
           <nav className="flex-1 space-y-1 p-3">
             {navItems.map(({ href, label, icon: Icon }) => (
@@ -58,10 +58,16 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             </div>
             <div className="flex items-center gap-2">
               <ThemeToggle />
-              <Badge variant="warning">Admin Only</Badge>
+              <Link
+                href="/"
+                className="inline-flex items-center rounded-full border border-[var(--border-subtle)] px-2.5 py-1 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] md:hidden"
+              >
+                ← Trang chủ
+              </Link>
+              <Badge variant="warning" className="hidden sm:inline-flex">Quản trị</Badge>
             </div>
           </header>
-          <nav className="flex gap-1 overflow-x-auto border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 md:hidden">
+          <nav className="no-scrollbar flex gap-1 overflow-x-auto border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 md:hidden">
             {navItems.map(({ href, label }) => (
               <Link key={href} href={href} className="shrink-0 rounded-[var(--radius-md)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-surface-muted)] hover:text-[var(--text-primary)]">
                 {label}

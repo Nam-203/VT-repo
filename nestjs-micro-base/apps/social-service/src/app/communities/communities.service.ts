@@ -167,12 +167,18 @@ export class CommunitiesService {
     const slug = normalizeSlug(rawSlug);
     const community = await this.communityRepo.findOne({ where: { slug } });
     if (!community) throw new NotFoundException('Community not found');
-    const membership = viewerId
-      ? await this.memberRepo.findOne({
-          where: { communityId: community.id, userId: viewerId },
-        })
-      : null;
-    return this.serialize(community, membership);
+    const [membership, livePostsCount] = await Promise.all([
+      viewerId
+        ? this.memberRepo.findOne({
+            where: { communityId: community.id, userId: viewerId },
+          })
+        : Promise.resolve(null),
+      this.postRepo.count({ where: { communityId: community.id } }),
+    ]);
+    return this.serialize(
+      { ...community, postsCount: livePostsCount },
+      membership
+    );
   }
 
   async join(rawSlug: string, userId: string) {

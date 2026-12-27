@@ -38,7 +38,7 @@ export function useSettings() {
   const searchParams = useSearchParams();
   const rawTab = searchParams.get('tab') as SettingsTab | null;
   const tab: SettingsTab = rawTab && VALID_TABS.includes(rawTab) ? rawTab : 'profile';
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, isLoading: authLoading } = useAuth();
   const logout = useLogout();
   const [deleteModalOpen, setDeleteModalOpen] = React.useState(false);
   const [deletePassword, setDeletePassword] = React.useState('');
@@ -231,6 +231,7 @@ export function useSettings() {
     handleTabChange,
     user,
     isAuthenticated,
+    authLoading,
     profileForm,
     privacyForm,
     passwordForm,

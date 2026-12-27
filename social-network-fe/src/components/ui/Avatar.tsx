@@ -45,7 +45,7 @@ export function Avatar({ src, name, size = 'md', className }: AvatarProps) {
 
   return (
     <span
-      aria-label={name}
+      aria-hidden="true"
       className={cn(
         'inline-flex shrink-0 items-center justify-center rounded-full bg-[var(--accent-primary-soft)] font-semibold text-[var(--accent-primary)] select-none',
         dims.cls,

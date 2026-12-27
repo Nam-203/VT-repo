@@ -9,12 +9,13 @@ import { Form, FormInput, FormSubmitButton } from '@/components/form';
 import { useZodForm } from '@/hooks/useZodForm';
 import { authService } from '@/services/auth.service';
 import { adminService } from '@/services/admin.service';
+import { useAuth } from '@/hooks/useAuth';
 import { isUiReviewMode } from '@/lib/env';
 import { ApiError } from '@/lib/http/api-error';
 import { twoFactorSchema, type TwoFactorValues } from '@/lib/validations/auth.schema';
 
 const adminLoginSchema = z.object({
-  identifier: z.string().trim().min(3, 'Nhập email quản trị'),
+  identifier: z.string().trim().email('Nhập email quản trị hợp lệ'),
   password: z.string().min(6, 'Mật khẩu tối thiểu 6 ký tự'),
 });
 
@@ -26,12 +27,13 @@ type AdminLoginValues = z.infer<typeof adminLoginSchema>;
  */
 export function AdminAuthGate({ children }: { children: React.ReactNode }) {
   const qc = useQueryClient();
+  const { isAuthenticated, isLoading: authLoading } = useAuth();
   const [serverError, setServerError] = React.useState<string | null>(null);
   const [challengeId, setChallengeId] = React.useState<string | null>(null);
 
   const sessionQuery = useQuery({
-    queryKey: ['admin', 'session-check'],
-    enabled: !isUiReviewMode,
+    queryKey: ['admin', 'overview'],
+    enabled: !isUiReviewMode && isAuthenticated,
     queryFn: () => adminService.getOverview(),
     retry: false,
     staleTime: 60_000,
@@ -49,8 +51,8 @@ export function AdminAuthGate({ children }: { children: React.ReactNode }) {
   });
 
   const finishAdminAuth = async () => {
-    await adminService.getOverview();
-    await qc.invalidateQueries({ queryKey: ['admin', 'session-check'] });
+    const overview = await adminService.getOverview();
+    qc.setQueryData(['admin', 'overview'], overview);
     await qc.invalidateQueries({ queryKey: ['auth', 'me'] });
   };
 
@@ -59,7 +61,7 @@ export function AdminAuthGate({ children }: { children: React.ReactNode }) {
       setServerError(
         err.statusCode === 403
           ? 'Tài khoản này không có quyền Quản trị viên.'
-          : err.message
+          : err.message.trim() || 'Không thể kết nối tới máy chủ xác thực.'
       );
     } else {
       setServerError('Không thể kết nối tới máy chủ xác thực.');
@@ -91,11 +93,11 @@ export function AdminAuthGate({ children }: { children: React.ReactNode }) {
     }
   };
 
-  if (isUiReviewMode || sessionQuery.isSuccess) {
+  if (isUiReviewMode || (isAuthenticated && sessionQuery.isSuccess)) {
     return <>{children}</>;
   }
 
-  if (sessionQuery.isLoading) {
+  if (authLoading || (isAuthenticated && sessionQuery.isLoading)) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[var(--bg-canvas)] px-4">
         <Card className="w-full max-w-md space-y-4 rounded-2xl p-8">
@@ -109,7 +111,7 @@ export function AdminAuthGate({ children }: { children: React.ReactNode }) {
   }
 
   const autoError =
-    sessionQuery.error instanceof ApiError && sessionQuery.error.statusCode === 403
+    isAuthenticated && sessionQuery.error instanceof ApiError && sessionQuery.error.statusCode === 403
       ? 'Phiên đăng nhập hiện tại không có quyền Quản trị viên.'
       : null;
 
@@ -121,13 +123,7 @@ export function AdminAuthGate({ children }: { children: React.ReactNode }) {
       <div className="flex flex-1 items-center justify-center px-4 py-10">
         <Card className="w-full max-w-md space-y-6 rounded-2xl p-6 sm:p-8 shadow-[var(--shadow-md)]">
           <div className="space-y-2 text-center">
-            <span
-              className={
-                challengeId
-                  ? 'mx-auto inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]'
-                  : 'mx-auto inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--text-primary)] text-[var(--text-inverse)]'
-              }
-            >
+            <span className="mx-auto inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--accent-primary-soft)] text-[var(--accent-primary)] ring-1 ring-[var(--accent-primary)]/20">
               {challengeId ? <ShieldCheck className="h-5 w-5" /> : <LockKeyhole className="h-5 w-5" />}
             </span>
             <h1 className="text-xl font-bold tracking-tight">
@@ -178,6 +174,7 @@ export function AdminAuthGate({ children }: { children: React.ReactNode }) {
               <FormInput
                 name="identifier"
                 label="Email quản trị"
+                type="email"
                 placeholder="admin@domain.vn"
                 autoComplete="username"
               />

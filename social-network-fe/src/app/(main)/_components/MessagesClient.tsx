@@ -3,8 +3,9 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { MessageSquarePlus, Paperclip, Send, Smile, X } from 'lucide-react';
-import { Button, Card, EmptyState, Modal } from '@/components/ui';
+import { Button, Card, EmptyState, Modal, Skeleton } from '@/components/ui';
 import { useMessaging } from '@/hooks/useMessaging';
+import { cn } from '@/lib/cn';
 import { ConversationSidebar } from './messages/ConversationSidebar';
 import { ChatHeader } from './messages/ChatHeader';
 import { MessageBubbleList } from './messages/MessageBubbleList';
@@ -24,12 +25,17 @@ export function MessagesClient() {
 
   return (
     <div className="space-y-4">
-      {!m.isAuthenticated ? (
+      {m.authLoading ? (
+        <Card className="space-y-4 rounded-2xl p-6">
+          <Skeleton className="h-6 w-40" />
+          <Skeleton className="h-64 w-full rounded-xl" />
+        </Card>
+      ) : !m.isAuthenticated ? (
         <Card className="rounded-2xl p-8">
           <EmptyState
             icon={<MessageSquarePlus className="h-10 w-10 text-[var(--accent-primary)]" />}
             title="Nhắn tin & gọi thoại trực tiếp"
-            description="Đăng nhập để trò chuyện 1:1, tạo nhóm chat tới 50 người và gọi video LiveKit rõ nét."
+            description="Đăng nhập để trò chuyện 1:1, tạo nhóm chat tới 50 người và gọi thoại/video rõ nét."
             action={
               <Link href="/login">
                 <Button className="rounded-full">Đăng nhập</Button>
@@ -40,6 +46,7 @@ export function MessagesClient() {
       ) : (
         <div className="grid h-[calc(100dvh-148px)] min-h-[540px] overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-xs)] md:grid-cols-[320px_minmax(0,1fr)]">
           <ConversationSidebar
+            className={m.activeConv ? 'hidden md:flex' : 'flex'}
             connectionStatus={m.connectionStatus}
             conversations={m.filteredConversations}
             onlineUsers={m.onlineUsers}
@@ -53,7 +60,7 @@ export function MessagesClient() {
             onOpenNew={() => m.setNewModalOpen(true)}
           />
 
-          <section className="flex min-h-0 flex-col">
+          <section className={cn('min-h-0 flex-col', m.activeConv ? 'flex' : 'hidden md:flex')}>
             {m.activeConv ? (
               <>
                 <ChatHeader
@@ -67,6 +74,7 @@ export function MessagesClient() {
                   onToggleMenu={() => m.setConvMenuOpen((v) => !v)}
                   onCall={m.triggerCall}
                   onUpdatePref={m.handleConvPref}
+                  onBack={() => m.selectConversation('')}
                   onRequestDelete={() => {
                     m.setConvMenuOpen(false);
                     setConfirmDeleteOpen(true);
@@ -159,6 +167,8 @@ export function MessagesClient() {
                     />
                   </label>
                   <input
+                    id="chat-message-input"
+                    name="message"
                     value={m.draft}
                     onChange={(e) => m.emitTyping(e.target.value)}
                     placeholder={m.editingMsg ? 'Nhập nội dung mới...' : 'Nhập tin nhắn...'}
@@ -182,7 +192,7 @@ export function MessagesClient() {
                 </span>
                 <h2 className="text-base font-bold">Chọn một cuộc trò chuyện</h2>
                 <p className="mt-1 max-w-xs text-xs text-[var(--text-secondary)]">
-                  Nhắn tin realtime qua Socket.IO và gọi thoại/video rõ nét trên LiveKit SFU.
+                  Nhắn tin tức thì và gọi thoại/video rõ nét cùng bạn bè trên Vòng Tròn.
                 </p>
                 <Button size="sm" className="mt-4 rounded-full" onClick={() => m.setNewModalOpen(true)}>
                   Tạo cuộc trò chuyện

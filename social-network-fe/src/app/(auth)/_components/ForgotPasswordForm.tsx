@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useMutation } from '@tanstack/react-query';
 import { KeyRound } from 'lucide-react';
@@ -103,7 +104,7 @@ export function ForgotPasswordForm() {
           }}
           className="space-y-4"
         >
-          <FormInput name="email" label="Email tài khoản" type="email" placeholder="ban@example.com" />
+          <FormInput name="email" label="Email tài khoản" type="email" autoComplete="email" placeholder="ban@example.com" />
           <FormSubmitButton loading={forgotMutation.isPending} size="lg" className="w-full rounded-full">
             Gửi mã khôi phục
           </FormSubmitButton>
@@ -136,7 +137,7 @@ export function ForgotPasswordForm() {
               />
             </div>
           )}
-          <FormInput name="otp" label="Mã OTP" inputMode="numeric" placeholder="123456" />
+          <FormInput name="otp" label="Mã OTP" inputMode="numeric" autoComplete="one-time-code" placeholder="123456" />
           <FormSubmitButton loading={verifyMutation.isPending} size="lg" className="w-full rounded-full">
             Xác minh OTP
           </FormSubmitButton>
@@ -164,6 +165,11 @@ export function ForgotPasswordForm() {
           </FormSubmitButton>
         </Form>
       )}
+      <p className="text-center text-sm text-[var(--text-secondary)]">
+        <Link href="/login" className="font-semibold text-[var(--accent-primary)] hover:underline">
+          ← Quay lại đăng nhập
+        </Link>
+      </p>
     </Card>
   );
 }

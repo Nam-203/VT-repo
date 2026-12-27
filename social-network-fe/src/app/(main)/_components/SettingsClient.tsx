@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { Lock } from 'lucide-react';
-import { Button, Card, EmptyState, Modal, Tabs } from '@/components/ui';
+import { Button, Card, EmptyState, Modal, Skeleton, Tabs } from '@/components/ui';
 import { useSettings } from '@/hooks/useSettings';
 import { PrivacySettingsTab, ProfileSettingsTab } from './settings/ProfilePrivacyTabs';
 import { SecuritySettingsTab } from './settings/SecuritySettingsTab';
@@ -34,6 +34,12 @@ export function SettingsClient() {
 
       {s.tab === 'appearance' ? (
         <AppearanceSettingsTab />
+      ) : s.authLoading ? (
+        <Card className="space-y-4 rounded-2xl p-6">
+          <Skeleton className="h-5 w-44" />
+          <Skeleton className="h-10 w-full rounded-xl" />
+          <Skeleton className="h-10 w-full rounded-xl" />
+        </Card>
       ) : !s.isAuthenticated ? (
         <Card className="rounded-2xl p-6">
           <EmptyState
@@ -101,6 +107,8 @@ export function SettingsClient() {
           className="space-y-4"
         >
           <input
+            id="delete-account-password"
+            name="password"
             type="password"
             value={s.deletePassword}
             onChange={(e) => s.setDeletePassword(e.target.value)}

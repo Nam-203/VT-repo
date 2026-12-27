@@ -48,7 +48,7 @@ export function MessageBubbleList({
   const bottomRef = React.useRef<HTMLDivElement | null>(null);
 
   React.useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+    bottomRef.current?.scrollIntoView({ behavior: 'auto', block: 'end' });
   }, [messages.length, isTyping]);
 
   if (messages.length === 0) {
@@ -102,7 +102,8 @@ export function MessageBubbleList({
                               controlsList="nodownload"
                               onContextMenu={(e) => e.preventDefault()}
                               preload="metadata"
-                              className="max-h-60 w-full rounded-xl bg-black"
+                              onLoadedMetadata={() => bottomRef.current?.scrollIntoView({ behavior: 'auto', block: 'end' })}
+                              className="block max-h-60 w-full rounded-xl bg-black object-contain"
                             />
                           ) : (
                             /* eslint-disable-next-line @next/next/no-img-element */

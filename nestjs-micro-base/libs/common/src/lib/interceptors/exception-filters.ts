@@ -108,7 +108,14 @@ export class AllExceptionsFilter implements ExceptionFilter {
       if (exception.name === 'TimeoutError') {
         return {
           status: HttpStatus.GATEWAY_TIMEOUT,
-          message: 'Downstream service timeout',
+          message: 'Dịch vụ tạm thời phản hồi chậm. Vui lòng thử lại sau.',
+          errorCode: 'SERVICE_UNAVAILABLE',
+        };
+      }
+      if (this.isConnectionError(exception)) {
+        return {
+          status: HttpStatus.SERVICE_UNAVAILABLE,
+          message: 'Dịch vụ tạm thời gián đoạn. Vui lòng thử lại sau.',
           errorCode: 'SERVICE_UNAVAILABLE',
         };
       }
@@ -116,7 +123,9 @@ export class AllExceptionsFilter implements ExceptionFilter {
       if (parsed) return parsed;
       return {
         status: HttpStatus.INTERNAL_SERVER_ERROR,
-        message: exception.message,
+        message:
+          exception.message?.trim() ||
+          'Đã xảy ra lỗi hệ thống. Vui lòng thử lại sau.',
         errorCode: 'INTERNAL_ERROR',
       };
     }
@@ -201,6 +210,27 @@ export class AllExceptionsFilter implements ExceptionFilter {
       // Not JSON payload, ignore
     }
     return null;
+  }
+
+  private isConnectionError(exception: Error): boolean {
+    const connCodes = new Set([
+      'ECONNREFUSED',
+      'ECONNRESET',
+      'EHOSTUNREACH',
+      'ENOTFOUND',
+      'EPIPE',
+    ]);
+    const maybeErr = exception as Error & {
+      code?: string;
+      errors?: Array<{ code?: string }>;
+    };
+    if (maybeErr.code && connCodes.has(maybeErr.code)) return true;
+    if (exception.name === 'AggregateError' && Array.isArray(maybeErr.errors)) {
+      return maybeErr.errors.some(
+        (inner) => inner?.code && connCodes.has(inner.code)
+      );
+    }
+    return false;
   }
 
   private extractMessage(msg: string | string[] | undefined): string | null {

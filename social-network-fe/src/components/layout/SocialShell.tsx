@@ -13,8 +13,8 @@ import { cn } from '@/lib/cn';
 
 const MOBILE_DOCK_ITEMS = [
   { href: '/', label: 'Bảng tin', icon: Home },
-  { href: '/explore', label: 'Khám phá', icon: Compass },
   { href: '/reels', label: 'Reels', icon: Video },
+  { href: '/explore', label: 'Khám phá', icon: Compass },
   { href: '/notifications', label: 'Thông báo', icon: Bell },
   { href: '/messages', label: 'Tin nhắn', icon: MessageSquare },
 ] as const;
